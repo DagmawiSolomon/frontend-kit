@@ -36,14 +36,30 @@ frontend-kit/
 
 ---
 
-## 1. Starting a New Project
+## 1. One-Command Start
+
+First-time setup inside `frontend-kit`:
+
+```bash
+pnpm setup
+```
+
+Initialize any new or existing frontend project (copies `AGENTS.md` + skills, runs `shadcn init @coss/style`, generates optional brand theme, and writes `.mcp.json` + `.cursor/mcp.json`):
+
+```bash
+pnpm start -- ../my-app \
+  --api-url https://<your-worker>.workers.dev \
+  --components button,input,dialog
+```
+
+See [AGENT_GUIDE.md](./AGENT_GUIDE.md) for the full agent playbook (Antigravity, Claude Code, Cursor, Codex).
+
+### Manual Setup / Optional Brand Theme Overrides
 
 ```bash
 pnpm dlx shadcn@latest init @coss/style
 pnpm dlx shadcn@latest add @coss/button @coss/input @coss/dialog
 ```
-
-### Optional Brand Theme Overrides
 
 Leave `theme/brand.config.json` fields `null` for pure `@coss/style`, or generate overrides via CLI:
 

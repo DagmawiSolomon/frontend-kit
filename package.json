@@ -1,0 +1,12 @@
+{
+  "name": "frontend-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "setup": "node scripts/start.mjs --kit",
+    "theme": "node scripts/generate-theme.mjs",
+    "import:telegram": "node scripts/import-export.mjs"
+  }
+}
