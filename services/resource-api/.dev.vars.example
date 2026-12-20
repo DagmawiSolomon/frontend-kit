@@ -1,0 +1,5 @@
+# Copy to `.dev.vars` for local `wrangler dev` testing. Never commit `.dev.vars`.
+TELEGRAM_WEBHOOK_SECRET=replace-with-random-secret-token
+INGEST_API_TOKEN=replace-with-random-ingest-token
+# Optional: restrict Telegram capture to a specific forum topic thread ID
+# TELEGRAM_TOPIC_ID=12345

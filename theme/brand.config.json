@@ -1,0 +1,21 @@
+{
+  "name": "brand-theme",
+  "title": "Brand Theme Overrides",
+  "description": "Optional per-project brand overrides layered on top of @coss/style. Leave fields null to keep @coss/style defaults unchanged.",
+  "neutral": null,
+  "primary": null,
+  "radius": null,
+  "fonts": {
+    "sans": null,
+    "heading": null,
+    "mono": null
+  },
+  "semantic": {
+    "info": null,
+    "success": null,
+    "warning": null,
+    "destructive": null
+  },
+  "light": {},
+  "dark": {}
+}

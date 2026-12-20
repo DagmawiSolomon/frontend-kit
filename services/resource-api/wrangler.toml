@@ -1,0 +1,15 @@
+name = "frontend-kit-resource-api"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "frontend-kit-resources"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Configure secrets via `wrangler secret put`:
+#   wrangler secret put TELEGRAM_WEBHOOK_SECRET
+#   wrangler secret put INGEST_API_TOKEN
+# Optional vars:
+# [vars]
+# TELEGRAM_TOPIC_ID = ""
