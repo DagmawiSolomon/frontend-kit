@@ -1,8 +1,32 @@
 {
   "name": "frontend-kit",
   "version": "1.0.0",
-  "private": true,
+  "description": "Personal zero-bloat Frontend System kit (@coss/style + CSS-var brand layer + cross-agent skills + D1/MCP resource catalog).",
+  "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DagmawiSolomon/frontend-kit.git"
+  },
+  "bin": {
+    "frontend-kit": "./scripts/start.mjs"
+  },
+  "files": [
+    "AGENTS.md",
+    "AGENT_GUIDE.md",
+    "LICENSE",
+    "README.md",
+    "public/r/theme.json",
+    "scripts/generate-theme.mjs",
+    "scripts/import-export.mjs",
+    "scripts/start.mjs",
+    "services/resource-api/src/mcp.ts",
+    "skills",
+    "theme"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "start": "node scripts/start.mjs",
     "setup": "node scripts/start.mjs --kit",

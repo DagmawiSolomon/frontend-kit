@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * One-command bootstrap for `frontend-kit` and new/existing frontend projects.
+ * One-command installable bootstrap for `frontend-kit` and new/existing frontend projects.
  *
- * Modes:
- *   1. Kit self-setup (installs resource-api deps & generates default theme):
- *        node scripts/start.mjs --kit
+ * Run directly from GitHub in any project directory:
+ *   pnpm dlx github:DagmawiSolomon/frontend-kit
+ *   pnpm dlx github:DagmawiSolomon/frontend-kit --neutral zinc --primary indigo --components button,input,dialog
  *
- *   2. Initialize a frontend project (runs @coss/style init, copies AGENTS.md + skills,
- *      generates optional brand theme, and writes MCP configs):
- *        node scripts/start.mjs <target-project-dir> [options]
+ * Or run locally from the cloned kit:
+ *   pnpm setup                          # Set up frontend-kit itself
+ *   pnpm start -- ../my-app [options]   # Bootstrap a target project
  *
  * Options:
  *   --kit                   Install kit dependencies (services/resource-api) and verify theme files
@@ -21,7 +21,7 @@
  *   --mono <stack>          Optional --font-mono override
  *   --components <list>     Comma-separated @coss/* components to install (e.g. button,input,dialog)
  *   --skip-shadcn           Skip running `pnpm dlx shadcn@latest init @coss/style`
- *   --skip-mcp              Skip writing `.mcp.json` and `.cursor/mcp.json`
+ *   --skip-mcp              Skip copying MCP server & writing `.mcp.json` / `.cursor/mcp.json`
  *   --help                  Show help
  */
 
@@ -106,8 +106,11 @@ function upsertMcpJson(filePath, serverName, serverConfig) {
 
 function printHelp() {
   console.log(`Usage:
-  pnpm start -- --kit
-  pnpm start -- <target-project-dir> [options]
+  pnpm dlx github:DagmawiSolomon/frontend-kit [target-dir] [options]
+  pnpm start -- [target-dir] [options]
+  pnpm setup
+
+If [target-dir] is omitted, bootstraps the current working directory (.).
 
 Options:
   --kit                   Set up the frontend-kit repo itself (installs resource-api deps + generates theme)
@@ -120,7 +123,7 @@ Options:
   --mono <stack>          Optional --font-mono override
   --components <list>     Comma-separated @coss/* components to install (e.g. button,input,dialog)
   --skip-shadcn           Skip running shadcn init/add commands
-  --skip-mcp              Skip writing MCP config files
+  --skip-mcp              Skip installing MCP server & writing MCP config files
   --help                  Show this help message`);
 }
 
@@ -137,6 +140,11 @@ function setupKit() {
 
 function bootstrapProject(targetDir, flags) {
   const projectRoot = path.resolve(targetDir);
+  if (projectRoot === KIT_ROOT) {
+    throw new Error(
+      "Refusing to bootstrap frontend-kit onto itself. Pass a target project directory or run `pnpm setup`."
+    );
+  }
   if (!fs.existsSync(projectRoot)) {
     fs.mkdirSync(projectRoot, { recursive: true });
   }
@@ -188,13 +196,18 @@ function bootstrapProject(targetDir, flags) {
     console.log("✓ Generated theme/overrides.css and public/r/theme.json");
   }
 
-  // 4. Configure MCP server (Claude Code / Codex `.mcp.json` and Cursor `.cursor/mcp.json`)
+  // 4. Copy portable zero-dependency MCP server into project & configure `.mcp.json` / `.cursor/mcp.json`
   if (!flags["skip-mcp"]) {
     const apiUrl = String(flags["api-url"] || process.env.RESOURCE_API_URL || "http://127.0.0.1:8787");
-    const mcpScriptPath = path.join(KIT_ROOT, "services", "resource-api", "src", "mcp.ts").replace(/\\/g, "/");
+    const mcpSrc = path.join(KIT_ROOT, "services", "resource-api", "src", "mcp.ts");
+    const mcpRelPath = ".agents/mcp/resource-api.ts";
+    const mcpDest = path.join(projectRoot, ".agents", "mcp", "resource-api.ts");
+    fs.mkdirSync(path.dirname(mcpDest), { recursive: true });
+    fs.copyFileSync(mcpSrc, mcpDest);
+
     const serverConfig = {
       command: "node",
-      args: [mcpScriptPath],
+      args: [mcpRelPath],
       env: {
         RESOURCE_API_URL: apiUrl,
       },
@@ -206,7 +219,9 @@ function bootstrapProject(targetDir, flags) {
       "frontend-kit-resources",
       serverConfig
     );
-    console.log(`✓ Configured MCP server (frontend-kit-resources -> ${apiUrl}) in .mcp.json and .cursor/mcp.json`);
+    console.log(
+      `✓ Installed portable MCP server at ${mcpRelPath} and configured .mcp.json + .cursor/mcp.json (${apiUrl})`
+    );
   } else {
     console.log("• Skipped MCP config (--skip-mcp)");
   }
@@ -216,14 +231,14 @@ function bootstrapProject(targetDir, flags) {
     console.log("  - Import `theme/overrides.css` after your @coss/style globals.css");
   }
   console.log("  - Add components on demand: `pnpm dlx shadcn@latest add @coss/<component>`");
-  console.log("  - See AGENT_GUIDE.md in frontend-kit for Antigravity/Claude/Cursor/Codex tips.");
+  console.log("  - Your AI agent will read AGENTS.md, .agents/skills/, and .mcp.json automatically.");
 }
 
 function main() {
   const { positional, flags } = parseArgs(process.argv.slice(2));
-  if (flags.help || (!flags.kit && positional.length === 0)) {
+  if (flags.help) {
     printHelp();
-    process.exit(flags.help ? 0 : 1);
+    process.exit(0);
   }
 
   if (flags.kit) {
@@ -231,7 +246,8 @@ function main() {
     return;
   }
 
-  bootstrapProject(positional[0], flags);
+  const targetDir = positional[0] || ".";
+  bootstrapProject(targetDir, flags);
 }
 
 main();

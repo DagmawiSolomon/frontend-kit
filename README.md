@@ -36,20 +36,31 @@ frontend-kit/
 
 ---
 
-## 1. One-Command Start
+## 1. One-Command Installable Start (Zero Clone)
 
-First-time setup inside `frontend-kit`:
-
-```bash
-pnpm setup
-```
-
-Initialize any new or existing frontend project (copies `AGENTS.md` + skills, runs `shadcn init @coss/style`, generates optional brand theme, and writes `.mcp.json` + `.cursor/mcp.json`):
+Inside **any** new or existing frontend project directory, run directly from GitHub:
 
 ```bash
-pnpm start -- ../my-app \
+pnpm dlx github:DagmawiSolomon/frontend-kit \
   --api-url https://<your-worker>.workers.dev \
   --components button,input,dialog
+```
+
+Add optional brand theme flags only when the project needs custom styling:
+
+```bash
+pnpm dlx github:DagmawiSolomon/frontend-kit \
+  --neutral zinc \
+  --primary indigo \
+  --radius 0.5rem \
+  --api-url https://<your-worker>.workers.dev
+```
+
+Or run locally from this repo:
+
+```bash
+pnpm setup                           # First-time setup inside frontend-kit
+pnpm start -- ../my-app [options]    # Bootstrap another directory
 ```
 
 See [AGENT_GUIDE.md](./AGENT_GUIDE.md) for the full agent playbook (Antigravity, Claude Code, Cursor, Codex).
