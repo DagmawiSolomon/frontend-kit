@@ -7,9 +7,9 @@ binding = "DB"
 database_name = "frontend-kit-resources"
 database_id = "f6b66c3e-dd73-408f-a6d8-0d0a514de499"
 
+[vars]
+TOPIC_CATEGORY_MAP = '{"3":"system-design","5":"random-prompts","7":"api-security","10":"ai-tips","12":"ai-systems","15":"frontend-components","17":"papers","22":"research","35":"roadmaps","43":"backend","45":"tools","54":"ui-ux","60":"c","80":"skills","87":"pitch-deck","93":"os","100":"math","106":"to-read","108":"skills","124":"dsa","142":"ai","161":"graphics-design","182":"ui-cheat-sheet","196":"prod-insp","210":"ai-engineering"}'
+
 # Configure secrets via `wrangler secret put`:
 #   wrangler secret put TELEGRAM_WEBHOOK_SECRET
 #   wrangler secret put INGEST_API_TOKEN
-# Optional vars:
-# [vars]
-# TELEGRAM_TOPIC_ID = ""

@@ -3,6 +3,7 @@ export interface Env {
   TELEGRAM_WEBHOOK_SECRET: string;
   INGEST_API_TOKEN?: string;
   TELEGRAM_TOPIC_ID?: string;
+  TOPIC_CATEGORY_MAP?: string; // JSON map of Telegram message_thread_id -> category slug
 }
 
 interface TelegramEntity {
@@ -252,6 +253,22 @@ function formatRow(row: ResourceRow) {
   };
 }
 
+function resolveTopicCategory(msg: TelegramMessage, env: Env): string {
+  const threadId = msg.message_thread_id;
+  if (!threadId) return "general";
+  if (!env.TOPIC_CATEGORY_MAP) return "uncategorized";
+  try {
+    const map = JSON.parse(env.TOPIC_CATEGORY_MAP) as Record<string, string>;
+    const mapped = map[String(threadId)];
+    if (typeof mapped === "string" && mapped.trim()) {
+      return mapped.trim().toLowerCase();
+    }
+  } catch {
+    // ignore invalid JSON map
+  }
+  return "uncategorized";
+}
+
 async function handleWebhook(request: Request, env: Env): Promise<Response> {
   if (!env.TELEGRAM_WEBHOOK_SECRET) {
     return jsonResponse({ error: "TELEGRAM_WEBHOOK_SECRET is not configured" }, 500);
@@ -282,6 +299,7 @@ async function handleWebhook(request: Request, env: Env): Promise<Response> {
   }
 
   const urls = extractUrlsFromMessage(msg);
+  const category = resolveTopicCategory(msg, env);
   let inserted = 0;
   let skipped = 0;
 
@@ -297,10 +315,10 @@ async function handleWebhook(request: Request, env: Env): Promise<Response> {
 
     const meta = await fetchMetadata(url);
     const result = await env.DB.prepare(
-      `INSERT OR IGNORE INTO resources (url, title, summary, status)
-       VALUES (?1, ?2, ?3, 'inbox')`
+      `INSERT OR IGNORE INTO resources (url, title, summary, category, status)
+       VALUES (?1, ?2, ?3, ?4, 'inbox')`
     )
-      .bind(url, meta.title, meta.summary)
+      .bind(url, meta.title, meta.summary, category)
       .run();
 
     if ((result.meta?.changes ?? 0) > 0) {
@@ -310,7 +328,7 @@ async function handleWebhook(request: Request, env: Env): Promise<Response> {
     }
   }
 
-  return jsonResponse({ ok: true, found: urls.length, inserted, skipped });
+  return jsonResponse({ ok: true, category, found: urls.length, inserted, skipped });
 }
 
 async function handleIngest(request: Request, env: Env): Promise<Response> {
