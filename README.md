@@ -8,11 +8,28 @@ Personal, zero-bloat Frontend System kit for you and your AI coding agents (**An
 
 ---
 
+## Architecture: What Gets Hosted vs. What Runs Locally
+
+```text
+Telegram Topic ──(webhook)──▶ Cloudflare Worker + D1 (Hosted, Free Tier)
+                                   │  GET /search (FTS5)
+                                   ▼
+AI Agent (Antigravity / Claude / Cursor / Codex)
+  └── spawns local stdio MCP (.agents/mcp/resource-api.mts) ──▶ calls Worker /search
+```
+
+- **Hosted (1 service, free tier):** **Cloudflare Worker + D1** (`services/resource-api/`) stores your catalog in SQLite + FTS5 and handles `POST /webhook`, `GET /search`, and `POST /ingest`. You do **not** need Neon or a separate database server.
+- **Local (zero hosting):** The **MCP server** (`.agents/mcp/resource-api.mts`) runs locally over `stdio`—your AI editor starts it automatically and it queries your Worker's `GET /search`.
+
+---
+
 ## Repository Structure
 
 ```text
 frontend-kit/
 ├── AGENTS.md                        # Cross-agent frontend rules
+├── AGENT_GUIDE.md                   # Quick-start playbook for all AI agents
+├── package.json                     # Installable CLI via `pnpm dlx github:DagmawiSolomon/frontend-kit`
 ├── skills/
 │   ├── coss-setup/SKILL.md          # @coss/style init + selective @coss/* installs
 │   ├── design-craft/SKILL.md        # Typography, focus, motion & anti-slop rules
@@ -24,6 +41,7 @@ frontend-kit/
 ├── public/r/
 │   └── theme.json                   # Generated shadcn registry:theme item
 ├── scripts/
+│   ├── start.mjs                    # One-command project bootstrapper (CLI entry)
 │   ├── generate-theme.mjs           # Theme generator (config + CLI flags)
 │   └── import-export.mjs            # Telegram Desktop messages.html backfill importer
 └── services/resource-api/           # Cloudflare Worker + D1 + FTS5 + stdio MCP server
@@ -31,7 +49,7 @@ frontend-kit/
     ├── wrangler.toml
     └── src/
         ├── index.ts                 # POST /webhook, GET /search, POST /ingest, GET /health
-        └── mcp.ts                   # Minimal MCP server exposing search_resources
+        └── mcp.ts                   # Minimal stdio MCP server exposing search_resources
 ```
 
 ---
@@ -149,14 +167,18 @@ node scripts/import-export.mjs ./path/to/messages.html --sql ./backfill.sql
 
 ## 4. Connect the MCP Server to Your AI Agents
 
-`services/resource-api/src/mcp.ts` exposes `search_resources(query, category, tag)` over stdio (Node 24+ runs `.ts` natively):
+When you run `pnpm dlx github:DagmawiSolomon/frontend-kit --api-url https://<your-worker>.workers.dev`, it **automatically**:
+1. Copies the zero-dependency stdio MCP server into `.agents/mcp/resource-api.mts` inside your project.
+2. Writes `.mcp.json` (Claude Code / Codex) and `.cursor/mcp.json` (Cursor).
+
+For global agent settings (such as **Antigravity**), add this once:
 
 ```json
 {
   "mcpServers": {
     "frontend-kit-resources": {
       "command": "node",
-      "args": ["D:/frontend-kit/services/resource-api/src/mcp.ts"],
+      "args": [".agents/mcp/resource-api.mts"],
       "env": {
         "RESOURCE_API_URL": "https://<your-worker>.workers.dev"
       }
@@ -165,7 +187,7 @@ node scripts/import-export.mjs ./path/to/messages.html --sql ./backfill.sql
 }
 ```
 
-Add this snippet to your agent's MCP configuration (Antigravity, Claude Code, Cursor, or Codex).
+> **Prerequisites:** Node.js 22.6+ / 24+ (runs `.mts` TypeScript natively with zero build step) and `pnpm`.
 
 ---
 
