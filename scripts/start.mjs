@@ -200,8 +200,8 @@ function bootstrapProject(targetDir, flags) {
   if (!flags["skip-mcp"]) {
     const apiUrl = String(flags["api-url"] || process.env.RESOURCE_API_URL || "http://127.0.0.1:8787");
     const mcpSrc = path.join(KIT_ROOT, "services", "resource-api", "src", "mcp.ts");
-    const mcpRelPath = ".agents/mcp/resource-api.ts";
-    const mcpDest = path.join(projectRoot, ".agents", "mcp", "resource-api.ts");
+    const mcpRelPath = ".agents/mcp/resource-api.mts";
+    const mcpDest = path.join(projectRoot, ".agents", "mcp", "resource-api.mts");
     fs.mkdirSync(path.dirname(mcpDest), { recursive: true });
     fs.copyFileSync(mcpSrc, mcpDest);
 
