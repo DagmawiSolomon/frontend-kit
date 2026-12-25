@@ -17,12 +17,15 @@ These rules apply to all AI coding agents (Antigravity, Claude Code, Cursor, Cod
 - Generate overrides using `scripts/generate-theme.mjs` (from `theme/brand.config.json` or CLI flags) to emit `theme/overrides.css` and `public/r/theme.json`.
 - When no brand override is requested, keep `@coss/style`'s exact defaults untouched.
 
-## 3. Decoupled Resource Catalog (Query Only for Real Gaps)
+## 3. Decoupled Resource Catalog (Search → Filter → Crawl → Select)
 
-- External libraries, shaders, charts, editors, maps, or specialized blocks live in the external Resource DB (exposed via `GET /search` and the `search_resources` MCP tool).
+- External libraries, shaders, audio visualizers, charts, editors, maps, or specialized blocks live in the external Resource DB (exposed via `GET /search` and the `frontend-kit-resources` MCP tools: `search_resources` and `inspect_resource`).
 - **Only query `search_resources` when a project needs something `coss.com/ui` does not cover.**
-- Immediately discard any result marked `overlaps_coss = 1` or that duplicates an existing `@coss/*` component.
-- Install only what the current project actually needs; never add resources globally to this kit.
+- Follow `skills/resource-finder/SKILL.md` strictly:
+  1. Run multiple targeted `search_resources` queries across categories (some bookmarks have minimal summaries).
+  2. Filter down to a shortlist of **3–6 candidates** (immediately discard anything marked `overlaps_coss = 1` or duplicating `@coss/*`).
+  3. **Crawl/verify** each shortlisted URL with `inspect_resource(url)` (or a web tool) before installing — never guess from a URL or 1-line summary.
+  4. Select only **1–2 lightweight, maintained additions** and install them strictly in the current project.
 
 ## 4. Design Engineering Craft
 
